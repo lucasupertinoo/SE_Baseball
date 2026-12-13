@@ -62,6 +62,8 @@ class Controller:
         self._view.txt_risultato.controls.clear()
         self._view.update()
 
+        #########################################################################
+
     def handle_percorso(self, e):
         """ Handler per gestire il problema ricorsivo di ricerca del percorso """""
         # TODO

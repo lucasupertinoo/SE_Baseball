@@ -52,6 +52,8 @@ class Model:
             return None
         return len(squadre)
 
+    ##########################################################
+
 
     def cerca_cammino_minimo(self, soglia):
         # Nel model facciamo la ricerca ricorsiva: bene mettere un metodo e dentro questo metodo metterne un altro che fa la ricorsione
