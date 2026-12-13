@@ -29,11 +29,10 @@ class View:
         # Intestazione
         self.txt_titolo = ft.Text(value="Gestione Squadre di Baseball", size=30, weight=ft.FontWeight.BOLD)
 
-        # TODO
-
         # Riga 1
-        self.dd_anno = ft.Dropdown(label="Anno", width=200, alignment=ft.alignment.top_left,
-                                   on_change=lambda e: self.controller.handle_crea_grafo(int(e.control.value)))
+        self.dd_anno = ft.Dropdown(label="Anno", width=200,
+                                   on_change=self.controller.handle_anno)
+        self.controller.popola_anni()
 
         row1 = ft.Row([ft.Container(self.txt_titolo, width=500),
                                ft.Container(None, width=0),
@@ -58,8 +57,6 @@ class View:
                                ft.Container(self.pulsante_percorso, width=250)],
                       alignment=ft.MainAxisAlignment.CENTER)
 
-        for i in range(0,200):
-            self.txt_out_squadre.controls.append(ft.Text(f"Squadra {i}"))
 
         self.txt_risultato = ft.ListView(expand=1, spacing=10, padding=20, auto_scroll=True)
 

@@ -5,7 +5,20 @@ from itertools import combinations
 class Model:
     def __init__(self):
         self.G = nx.Graph()
-        self.anni = DAO.get_years() # Visto che non è filtrato dall'anno lo definisco nella init
+        self.anni = DAO.get_years() or [] # Visto che non è filtrato dall'anno lo definisco nella init
+        self.id_map = {}
+        self.squadre_anno = []
+
+    def load_teams(self, year):
+        squadre = DAO.get_teams(year)
+        self.squadre_anno = sorted(squadre, key=lambda t: t.team_code) if squadre else []
+        return self.squadre_anno
+
+    def get_neighbors_sorted(self, team_id):
+        if team_id not in self.G:
+            return []
+        vicini = [(self.id_map[v], self.G[team_id][v]["weight"]) for v in self.G.neighbors(team_id)]
+        return sorted(vicini, key=lambda x: x[1], reverse=True)
 
     def build_weighted_graph(self, year: int):
 
