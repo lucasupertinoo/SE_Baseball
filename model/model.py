@@ -52,44 +52,49 @@ class Model:
             return None
         return len(squadre)
 
-    ##########################################################
 
+    def cerca_cammino_minimo(self, K, squadra):
 
-    def cerca_cammino_minimo(self, soglia):
-        # Nel model facciamo la ricerca ricorsiva: bene mettere un metodo e dentro questo metodo metterne un altro che fa la ricorsione
+        if squadra not in self.G:
+            if str(squadra).isdigit() and int(squadra) in self.G:
+                squadra = int(squadra)
+            elif str(squadra) in self.G:
+                squadra = str(squadra)
+            else:
+                return [squadra], 0
 
-        # Facciamo subito i controlli e inizializziamo le strutture utili
         if self.G.number_of_edges() == 0:
-            return []
+            return [squadra], 0
 
-        best_path = []
-        best_peso = float("inf")    # Modo per dire numero infinito
+        best_path = [squadra]
+        best_peso = 0
 
-        def ricorsione(parziale, peso_corrente):
-            nonlocal best_path, best_peso   # Sono esterni
+        def ricorsione(parziale, peso_corrente, ultimo_peso):
+            nonlocal best_path, best_peso
 
-            if peso_corrente >= best_peso:
-                return
-            # Se gli do un gruppo di archi che pesa di più lo tolgo subito dato che non può più essere il minimo
-
-            # Se salto qua sotto, di sicuro ho un peso minore del minimo attuale
+            if peso_corrente > best_peso:
+                best_peso = peso_corrente
+                best_path = list(parziale)
 
             ultimo = parziale[-1]
-            # Almeno 3 nodi => almeno 2 archi
-            if len(parziale) >= 3: # Guardo se sono arrivato in fondo e guardo i vincoli
-                best_peso = peso_corrente
-                best_path = list(parziale)  # copia indipendente
-                return
 
+            candidati = []
             for vicino in self.G.neighbors(ultimo):
                 if vicino in parziale:
-                    continue    # Parziale contiene già tutti i nodi esplorati: se il vicino è già lì allora non lo conto più
-                peso_arco = self.G[ultimo][vicino].get("peso")
-                if peso_arco is not None and peso_arco > soglia:    # Controllo che superi la soglia
-                    parziale.append(vicino) # Lo visito
-                    ricorsione(parziale, peso_corrente + peso_arco)     # Ricorro
-                    parziale.pop()  # Backtracking
+                    continue
+                peso = self.G[ultimo][vicino].get("weight")
+                if peso is None:
+                    continue
+                if ultimo_peso is not None and peso >= ultimo_peso:
+                    continue
+                candidati.append((vicino, peso))
 
-        for nodo in self.G.nodes():
-            ricorsione([nodo], 0)
-        return best_path
+            candidati.sort(key=lambda x: x[1], reverse=True)
+
+            for vicino, peso in candidati[:K]:
+                parziale.append(vicino)
+                ricorsione(parziale, peso_corrente + peso, peso)
+                parziale.pop()
+
+        ricorsione([squadra], 0, None)
+        return best_path, best_peso

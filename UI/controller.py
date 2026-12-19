@@ -49,6 +49,7 @@ class Controller:
 
         squadre = self._model.load_teams(anno)
         self._model.G.clear()  # il grafo dell'anno precedente non vale più
+        self._view.dd_squadra.value = None
 
         self._view.txt_out_squadre.controls.clear()
         self._view.txt_out_squadre.controls.append(ft.Text(f"Numero squadre: {len(squadre)}"))
@@ -62,11 +63,49 @@ class Controller:
         self._view.txt_risultato.controls.clear()
         self._view.update()
 
-        #########################################################################
-
     def handle_percorso(self, e):
-        """ Handler per gestire il problema ricorsivo di ricerca del percorso """""
-        # TODO
+        """Handler per gestire il problema ricorsivo di ricerca del percorso."""
 
-    """ Altri possibili metodi per gestire di dd_anno """""
-    # TODO
+        self._view.txt_risultato.controls.clear()
+
+        if self._model.G.number_of_nodes() == 0:
+            self._view.show_alert("Crea prima il grafo")
+            return
+
+        K = 3  # Setto la variabile K come dice il Readme
+        squadra = int(self._view.dd_squadra.value)
+
+        if not squadra:
+            self._view.txt_risultato.controls.append(ft.Text("Seleziona prima una squadra."))
+            self._view.update()
+            return
+
+        if squadra not in self._model.G and str(squadra) not in self._model.G:
+            self._view.txt_risultato.controls.append(
+                ft.Text(f"La squadra '{squadra}' non è presente nel grafo corrente.")
+            )
+            self._view.update()
+            return
+
+        try:
+            percorso, peso_totale = self._model.cerca_cammino_minimo(K, squadra)
+        except Exception as e:
+            self._view.txt_risultato.controls.append(ft.Text(f"Errore nel calcolo del percorso: {e}"))
+            self._view.update()
+            return
+
+        if len(percorso) == 0:
+            self._view.txt_risultato.controls.append(
+                ft.Text("Nessun cammino valido!"))
+        else:
+            self._view.txt_risultato.controls.append(ft.Text("Cammino massimo:"))
+            for i in range(len(percorso) - 1):
+                u, v = percorso[i], percorso[i + 1]
+                peso = self._model.G[u][v]["weight"]
+                m1 = self._model.id_map[u]
+                m2 = self._model.id_map[v]
+                self._view.txt_risultato.controls.append(
+                    ft.Text(f"{m1} --> {m2} [peso: {peso:.2f}]"))
+            self._view.txt_risultato.controls.append(ft.Text(f"Peso totale: {peso_totale:.2f}"))
+
+        self._view.update()
