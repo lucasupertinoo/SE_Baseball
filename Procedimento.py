@@ -37,7 +37,12 @@ PROCEDIMENTO PER SVOLGERE UN TEMA D'ESAME SIMILE:
    poi proseguire ed implementare l'handler del controller. Al massimo poi faccio gli ultimi ritocchi alla view ed in corso
    d'opera al dao se mi servono.
 
-8. Testo questa seconda parte con gli output già generati e faccio attenzione che tutto funzioni e che abbia intercettato
+8. Nella ricorsione il model la implementa tutta la ricorsione e droppa solo gli elementi che devono poi essere raccolti dal
+   controller per essere droppati alla view. Usa sempre la struttura di base di ogni ricorsione e poi preleva dal file che ti
+   mette le varie casistiche i vari elementi utili per l'implementazione corretta
+
+9. Testo questa seconda parte con gli output già generati e faccio attenzione che tutto funzioni e che abbia intercettato
    nuovamente tutti gli errori possibili. Provo poi tutto quanto il programma insieme organicamente e tocco le ultime robe.
+
 
 """

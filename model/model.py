@@ -6,13 +6,16 @@ class Model:
     def __init__(self):
         self.G = nx.Graph()
         self.anni = DAO.get_years() or [] # Visto che non è filtrato dall'anno lo definisco nella init
-        self.id_map = {}
+        self.id_map = {}    # Ha come chiave l'id e come valore l'oggetto: serve per recuperarli facilmente
         self.squadre_anno = []
 
     def load_teams(self, year):
         squadre = DAO.get_teams(year)
         self.squadre_anno = sorted(squadre, key=lambda t: t.team_code) if squadre else []
         return self.squadre_anno
+
+    # La lambda funziona come " lambda PARAMETRO : COSA RESTITUISCE poi EVENTUALI CONDIZIONI
+    # La lambda lavora con i parametri che sono gli elementi della cosa che gli hai passato come pezzo prima della virgola in sorted
 
     def get_neighbors_sorted(self, team_id):
         if team_id not in self.G:
@@ -29,6 +32,7 @@ class Model:
         if squadre is None or salari is None:
             return
 
+        # Preparo i nodi
         self.id_map = {m.id: m for m in squadre}
         for squadra in self.id_map:
             if squadra not in self.G:
@@ -41,8 +45,8 @@ class Model:
             if s.totale is not None
         }
 
-        for t1, t2 in combinations(squadre, 2):
-            peso = salary_map.get(t1.id, 0.0) + salary_map.get(t2.id, 0.0)
+        for t1, t2 in combinations(squadre, 2): # Prende i dati da squadre e crea gruppi di 2
+            peso = salary_map.get(t1.id, 0.0) + salary_map.get(t2.id, 0.0)  # Dammi il valore altrimenti usa 0.0
             self.G.add_edge(t1.id, t2.id, weight=peso)
 
 

@@ -10,6 +10,10 @@ class Controller:
     def popola_anni(self):
         self._view.dd_anno.options = [ft.dropdown.Option(str(a)) for a in self._model.anni]
 
+    # Ogni funzione di handle prima ha i controlli e poi ha l'azione.
+    # Il controller si occupa solo dei controlli e di far comunicare model e view: non è che si mette a costruire lui
+    # il grafo con tutta la logica: lui chiama la funzione del model che lo costruisce e poi aggiorna la view
+
     def handle_crea_grafo(self, e):
         try:
             anno = int(self._view.dd_anno.value)
